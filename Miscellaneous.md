@@ -16,7 +16,7 @@ System.Boolean Equals(System.String value, System.StringComparison comparisonTyp
 Basically, an underscore is appended to the method name until no other methods have the same name.
 
 ## Dump parsing
-The following Ghidra script parses the dumped methods (e.g. `Il2Cpp.perform(Il2Cpp.dump().methods().build)`) and renames the library functions.
+The following Ghidra script parses the dumped methods (e.g. `Il2Cpp.perform(() => Il2Cpp.dump().methods().build())`) and renames the library functions.
 
 ```py
 from ghidra.program.model.address import AddressFactory
