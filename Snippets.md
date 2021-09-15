@@ -275,3 +275,63 @@ Il2Cpp.perform(() => {
     // --- inflating a generic method ---
 });
 ```
+
+## Methods
+
+```ts
+import "frida-il2cpp-bridge";
+
+Il2Cpp.perform(() => {
+    const mscorlib = Il2Cpp.Domain.assemblies.mscorlib.image;
+    const SystemString = mscorlib.classes["System.String"];
+
+    const IsNullOrEmpty = mscorlib.classes["System.String"].methods.IsNullOrEmpty;
+    const MemberwiseClone = mscorlib.classes["System.Object"].methods.MemberwiseClone;
+
+    const string = Il2Cpp.String.from("Hello, il2cpp!");
+
+    // static method invocation, it will return false
+    const result0 = IsNullOrEmpty.invoke<boolean>(string);
+
+    // instance method invocation, it will return true
+    const result1 = string.object.methods.Contains.invoke<boolean>(Il2Cpp.String.from("il2cpp"));
+
+    // 
+    IsNullOrEmpty.implementation = function (value: Il2Cpp.String): boolean {
+        value.content = "!"; // <--- onEnter
+                             // <--- onEnter
+        const result = this.methods.IsNullOrEmpty.invoke(value);
+        // <--- onLeave
+        console.log(result); // <--- onLeave
+        return !!result;     // <--- onLeave
+    };
+
+    //
+    MemberwiseClone.implementation = function (): Il2Cpp.Object {
+        // `this` is a "System.Object", because MemberwiseClone is a System.Object method
+
+        // `originalInstance` can be any type
+        const originalInstance = new Il2Cpp.Object(this.handle);
+
+        // not cloning!
+        return this as Il2Cpp.Object;
+    };
+});
+```
+
+- #### Invocation
+  You can invoke any method using `invoke` (this is just an abstraction over `NativeFunction`).
+
+
+- #### Replacement & Interception
+  You can replace and intercept any method implementation using `implementation` (this is just an abstraction over `Interceptor.replace` and `NativeCallback`). If the method is static, `this` will be a `Il2Cpp.Class`, or `Il2Cpp.Object` otherwise: the instance is artificially down-casted to the method declaring class. \
+  Some other examples:
+  ```ts
+  // System.Int32 GetByteCount(System.Char[] chars, System.Int32 index, System.Int32 count, System.Boolean flush);
+  GetByteCount.implementation =
+          function (chars: Il2Cpp.Array<number>, index: number, count: number, flush: boolean): number {}
+  
+  // System.Boolean InternalFallback(System.Char ch, System.Char*& chars);
+  InternalFallback.implementation = 
+          function (ch: number, chars: Il2Cpp.Reference<Il2Cpp.Pointer<number>>): boolean {}
+  ```
