@@ -3,10 +3,10 @@
 This is a Frida TypeScript module, so it follows any other TypeScript (`npm`) project:
 
 ```
-└── project
-    ├── index.ts
-    ├── packages.json
-    └── tsconfig.json
+playground
+├── index.ts
+├── package.json
+└── tsconfig.json
 ```
 
 This is how it should looke like:
