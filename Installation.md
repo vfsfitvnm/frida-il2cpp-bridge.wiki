@@ -45,7 +45,7 @@ Learn more about `packages.json` [here](https://docs.npmjs.com/cli/v7/configurin
   "devDependencies": {
     "@types/frida-gum": "^17.1.0",
     "frida-compile": "^10.2.4",
-    "frida-il2cpp-bridge": "^0.5.5"
+    "frida-il2cpp-bridge": "*"
   }
 }
 ```
