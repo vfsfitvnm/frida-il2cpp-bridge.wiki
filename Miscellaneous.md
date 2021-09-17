@@ -28,5 +28,5 @@ with open("/path/to/dump.ms", "r") as file:
     for line in file:
         function = getFunctionAt(addressFactory.getAddress(line[:10]))
         if function:
-            function.setName(line[11:], USER_DEFINED)
+            function.setName(line[11:-1], USER_DEFINED)
 ```
