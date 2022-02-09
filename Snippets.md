@@ -336,7 +336,7 @@ Il2Cpp.perform(() => {
 
 
 - #### Overloading
-  You can get the overload any method specifying the parameter type names:
+  You can get the overload of any method specifying the parameter type names:
   ```cs
   // mscorlib.dll
   class Locale : System.Object
