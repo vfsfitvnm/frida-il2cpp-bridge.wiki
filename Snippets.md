@@ -82,11 +82,11 @@ There are two possible configurations.
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const SystemString = Il2Cpp.Image.corlib.classes["System.String"];
+    const SystemString = Il2Cpp.Image.corlib.class("System.String");
 
     // it traces method calls
     Il2Cpp.trace()
-        .assemblies(Il2Cpp.Image.corlib.assembly, Il2Cpp.Domain.assemblies.System)
+        .assemblies(Il2Cpp.Image.corlib.assembly, Il2Cpp.Domain.assembly("System"))
         .filterMethods(method => method.isStatic && method.returnType.equals(SystemString.type) && !method.isExternal)
         .commit()
         .simple()
@@ -136,7 +136,7 @@ Uh, you don't need al this black magic? Do you just want to trace a single metho
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const Equals = Il2Cpp.Image.corlib.classes["System.String"].methods.Equals;
+    const Equals = Il2Cpp.Image.corlib.class("System.String").method("Equals");
 
     Il2Cpp.trace()
         .methods(Equals)
@@ -210,8 +210,8 @@ words, however `Il2Cpp.Tracer` does not use `Interceptor.attach`, but a combinat
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const mscorlib = Il2Cpp.Domain.assemblies.mscorlib.image;
-    const SystemType = mscorlib.classes["System.Type"];
+    const mscorlib = Il2Cpp.Domain.assembly("mscorlib").image;
+    const SystemType = mscorlib.class("System.Type");
 
 
     // +++ heap scanning using class descriptors +++
@@ -246,14 +246,12 @@ necessarily a class or method that has been implemented.
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const classes = Il2Cpp.Image.corlib.classes;
-
-    const SystemObject = classes["System.Object"];
-    const SystemInt32 = classes["System.Int32"];
+    const SystemObject = Il2Cpp.Image.corlib.class("System.Object");
+    const SystemInt32 = Il2Cpp.Image.corlib.class("System.Int32");
 
 
     // +++ inflating a generic class +++
-    const GenericList = classes["System.Collections.Generic.List<T>"];
+    const GenericList = Il2Cpp.Image.corlib.class("System.Collections.Generic.List<T>");
 
     // This class is shared among all reference types
     const SystemObjectList = GenericList.inflate(SystemObject);
@@ -264,7 +262,7 @@ Il2Cpp.perform(() => {
 
 
     // +++ inflating a generic method +++
-    const FindAll = classes["System.Array"].methods.FindAll;
+    const FindAll = Il2Cpp.Image.corlib.class("System.Array").method("FindAll");
     // FindAll is a generic method, its virtual address is null
 
     // This is the FindAll for every reference type
@@ -282,25 +280,25 @@ Il2Cpp.perform(() => {
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const mscorlib = Il2Cpp.Domain.assemblies.mscorlib.image;
-    const SystemString = mscorlib.classes["System.String"];
+    const mscorlib = Il2Cpp.Domain.assembly("mscorlib").image;
+    const SystemString = mscorlib.class("System.String");
 
-    const IsNullOrEmpty = mscorlib.classes["System.String"].methods.IsNullOrEmpty;
-    const MemberwiseClone = mscorlib.classes["System.Object"].methods.MemberwiseClone;
+    const IsNullOrEmpty = mscorlib.class("System.String").method<boolean>("IsNullOrEmpty");
+    const MemberwiseClone = mscorlib.class("System.Object").method("MemberwiseClone");
 
     const string = Il2Cpp.String.from("Hello, il2cpp!");
 
     // static method invocation, it will return false
-    const result0 = IsNullOrEmpty.invoke<boolean>(string);
+    const result0 = IsNullOrEmpty.invoke(string);
 
     // instance method invocation, it will return true
-    const result1 = string.object.methods.Contains.invoke<boolean>(Il2Cpp.String.from("il2cpp"));
+    const result1 = string.object.method<boolean>("Contains").invoke(Il2Cpp.String.from("il2cpp"));
 
     // 
     IsNullOrEmpty.implementation = function (value: Il2Cpp.String): boolean {
         value.content = "!"; // <--- onEnter
                              // <--- onEnter
-        const result = this.methods.IsNullOrEmpty.invoke(value);
+        const result = this.method<boolean>("IsNullOrEmpty").invoke(value);
         // <--- onLeave
         console.log(result); // <--- onLeave
         return !!result;     // <--- onLeave
