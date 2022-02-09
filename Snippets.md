@@ -333,3 +333,20 @@ Il2Cpp.perform(() => {
   InternalFallback.implementation = 
           function (ch: number, chars: Il2Cpp.Reference<Il2Cpp.Pointer<number>>): boolean {}
   ```
+
+
+- #### Overloading
+  You can get the overload any method specifying the parameter type names:
+  ```cs
+  // mscorlib.dll
+  class Locale : System.Object
+  {
+      static System.String GetText(System.String msg); // 0x00a281b0
+      static System.String GetText(System.String fmt, System.Object[] args); // 0x00a281c0
+  }
+  ```
+  ```ts
+  const Locale = Il2Cpp.Image.corlib.class("Locale");
+  const GetText = Locale.method("GetText"); // <--- 0x00a281b0
+  const GetText2 = GetText.overload("System.String", "System.Object[]"); // <--- 0x00a281c0
+  ```
