@@ -1,20 +1,3 @@
-## Overloads handling
-There's not a nice way to handle overloading yet: methods get just renamed. \
-Consider the following `System.String` methods:
-
-```cs
-// => Equals
-System.Boolean Equals(System.Object obj);
-
-// => Equals_
-System.Boolean Equals(System.String value);
-
-// => Equals__
-System.Boolean Equals(System.String value, System.StringComparison comparisonType); 
-```
-
-Basically, an underscore is appended to the method name until no other methods have the same name.
-
 ## Dump parsing
 The following Ghidra script parses the dumped methods (e.g. `Il2Cpp.perform(() => Il2Cpp.dump().methods().build())`) and renames the library functions.
 
