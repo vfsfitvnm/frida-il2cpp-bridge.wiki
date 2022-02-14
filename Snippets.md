@@ -5,7 +5,7 @@ import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
     // code here
-    console.log(Unity.version);
+    console.log(Il2Cpp.unityVersion);
 });
 ```
 
@@ -24,58 +24,34 @@ import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
     // it will use default directory path and file name: /<default_path>/<default_name>.cs
-    Il2Cpp.dump()
-        .classes() // or methods
-        .build();
+    Il2Cpp.dump();
 
     // the file name is overridden: /<default_path>/custom_file_name.cs
-    Il2Cpp.dump()
-        .fileName("custom_file_name")
-        .classes() // or methods
-        .build();
+    Il2Cpp.dump("custom_file_name");
 
     // the file name and directory path are overridden: /i/can/write/to/this/path/custom_file_name.cs
-    Il2Cpp.dump()
-        .directoryPath("/i/can/write/to/this/path")
-        .fileName("custom_file_name")
-        .classes() // or methods
-        .build()
+    Il2Cpp.dump("custom_file_name", "/i/can/write/to/this/path");
 });
 ```
-
-Ok, this is probably exaggerated, but I liked the new `Il2Cpp.Tracer` implementation so I wanted to apply it to `Il2Cpp.Dumper` too.
-
 This operation may require a directory path (e.g. a place where the application can write to) and a file name.
 If not provided, the code will just guess them; however it's not guaranteed to succeed.
 
-There are two possible configurations.
+```cs
+class Mono.DataConverter.PackContext : System.Object
+{
+    System.Byte[] buffer; // 0x10
+    System.Int32 next; // 0x18
+    System.String description; // 0x20
+    System.Int32 i; // 0x28
+    Mono.DataConverter conv; // 0x30
+    System.Int32 repeat; // 0x38
+    System.Int32 align; // 0x3c
 
-- `classes` will diplay every class like the following:
-    ```cs
-    class Mono.DataConverter.PackContext : System.Object
-    {
-        System.Byte[] buffer; // 0x10
-        System.Int32 next; // 0x18
-        System.String description; // 0x20
-        System.Int32 i; // 0x28
-        Mono.DataConverter conv; // 0x30
-        System.Int32 repeat; // 0x38
-        System.Int32 align; // 0x3c
-
-        System.Void Add(System.Byte[] group); // 0x012ef4f0
-        System.Byte[] Get(); // 0x012ef6ec
-        System.Void .ctor(); // 0x012ef78c
-    }
-    ```
-
-- `methods` will produce a input for static analysis tools:
-    ```
-    0x012ef4f0 Mono.DataConverter.PackContext.Add
-    0x012ef6ec Mono.DataConverter.PackContext.Get
-    0x012ef78c Mono.DataConverter.PackContext..ctor
-    ```
-    For more information, see [ghidra script](#ghidra-script).
-
+    System.Void Add(System.Byte[] group); // 0x012ef4f0
+    System.Byte[] Get(); // 0x012ef6ec
+    System.Void .ctor(); // 0x012ef78c
+}
+```
 ## Tracing
 
 ```ts
@@ -84,52 +60,28 @@ import "frida-il2cpp-bridge";
 Il2Cpp.perform(() => {
     const SystemString = Il2Cpp.Image.corlib.class("System.String");
 
-    // it traces method calls
-    Il2Cpp.trace()
-        .assemblies(Il2Cpp.Image.corlib.assembly, Il2Cpp.Domain.assembly("System"))
-        .filterMethods(method => method.isStatic && method.returnType.equals(SystemString.type) && !method.isExternal)
-        .commit()
-        .simple()
-        .build();
-
     // it traces method calls and returns
     Il2Cpp.trace()
         .classes(SystemString)
-        .commit()
-        .full()
-        .build();
+        .filterMethods(method => method.isStatic && method.returnType.equals(SystemString.type) && !method.isExternal)
+        .and()
+        .attach("full");
 
-    // full trace, it traces method calls and returns and it reports every value
+    // detailed trace, it traces method calls and returns and it reports every value
     Il2Cpp.trace()
         .assemblies(Il2Cpp.Image.corlib.assembly)
         .filterClasses(klass => klass.namespace == "System")
         .filterParameters(param => param.type.equals(SystemString) && param.name == "msg")
-        .commit()
+        .and()
         .assemblies(Il2Cpp.Image.corlib.assembly)
         .filterMethods(method => method.name.toLowerCase().includes("begin"))
-        .commit()
-        .detailed()
-        .build();
-
-    // custom behaviour
-    Il2Cpp.trace()
-        .domain()
-        .filterMethods(method => method.parameterCount == 0)
-        .commit()
-        .special((target: Il2Cpp.Method) => {
-            const signature = `${target.name} (${target.parameterCount})`;
-            return {
-                onLeave(returnValue: Il2Cpp.Method.ReturnType) {
-                    console.log(`[custom log] ${signature} ----> ${returnValue}`);
-                }
-            };
-        })
-        .build();
+        .and()
+        .attach("detailed");
 });
 ```
 `Il2Cpp.Tracer` follows the builder pattern in order to be flexible and, you know, this pattern is better than
-a custom domain specific language. A new builder must be created via `Il2Cpp.trace()`. After that, you can start searching in the whole domain or in a set of assemblies, classes or methods. Then, you can apply a custom filter via `filter*`. You push all the methods that meet the requirements in a private field using `commit`. In this way, you can combine multiple requirements without writing complex filters (see the third example). \
-After `commit` you can start over or you can choose a generator (`simple`, `full` or `detailed`). A generator is just a function that produces the callbacks that will be called when a method is invoked. You can roll your own generator using `special` (see the last example). Finally, you begin the actual tracing calling `build`.
+a custom domain specific language. A new builder must be created via `Il2Cpp.trace()`. After that, you can start searching in the whole domain or in a set of assemblies, classes or methods. Then, you can apply a custom filter via `filter*`. You push all the methods that meet the requirements in a private field using `and`. In this way, you can combine multiple requirements without writing complex filters (see the third example). \
+After `and` you can start over or you can start the actual tracing calling `attach` by specifying a the mode (`"full"` | `"detailed"`).
 
 Uh, you don't need al this black magic? Do you just want to trace a single method?
 ```ts
@@ -138,68 +90,50 @@ import "frida-il2cpp-bridge";
 Il2Cpp.perform(() => {
     const Equals = Il2Cpp.Image.corlib.class("System.String").method("Equals");
 
-    Il2Cpp.trace()
-        .methods(Equals)
-        .commit()
-        .full()
-        .build();
+    Il2Cpp.trace().methods(Equals).and().attach();
 
     // I know, this is verbose
 });
 ```
 
-There are three already defined strategies you can follow in order to trace methods. I will use `onEnter` and `onLeave`
-words, however `Il2Cpp.Tracer` does not use `Interceptor.attach`, but a combination of `Interceptor.replace` and
-`NativeFunction` ([here's why](https://t.me/fridadotre/52178)).
+There are three already defined strategies you can follow in order to trace methods.
 
-- `simple` only reports `onEnter` calls.
+- `full`:
   ```
-  [il2cpp] 0x01a2f3e4 System.String.Concat
-  [il2cpp] 0x01a3cfbc System.String.FastAllocateString
-  [il2cpp] 0x01a3f118 System.String.FillStringChecked
-  [il2cpp] 0x01a3f118 System.String.FillStringChecked
+  0x01a2f3e4 ┌─System.String.Concat
+  0x01a3cfbc │ ┌─System.String.FastAllocateString
+  0x01a3cfbc │ └─System.String.FastAllocateString
+  0x01a3f118 │ ┌─System.String.FillStringChecked
+  0x01a3f118 │ └─System.String.FillStringChecked
+  0x01a3f118 │ ┌─System.String.FillStringChecked
+  0x01a3f118 │ └─System.String.FillStringChecked
+  0x01a2f3e4 └─System.String.Concat
 
-  [il2cpp] 0x01a41f60 System.String.Replace
-  [il2cpp] 0x01a4346c System.String.IndexOfUnchecked
-  [il2cpp] 0x01a3cfbc System.String.FastAllocateString
-  ```
-
-- `full` reports both `onEnter` and `onLeave` nicely.
-  ```
-  [il2cpp] 0x01a2f3e4 ┌─System.String.Concat
-  [il2cpp] 0x01a3cfbc │ ┌─System.String.FastAllocateString
-  [il2cpp] 0x01a3cfbc │ └─System.String.FastAllocateString
-  [il2cpp] 0x01a3f118 │ ┌─System.String.FillStringChecked
-  [il2cpp] 0x01a3f118 │ └─System.String.FillStringChecked
-  [il2cpp] 0x01a3f118 │ ┌─System.String.FillStringChecked
-  [il2cpp] 0x01a3f118 │ └─System.String.FillStringChecked
-  [il2cpp] 0x01a2f3e4 └─System.String.Concat
-
-  [il2cpp] 0x01a41f60 ┌─System.String.Replace
-  [il2cpp] 0x01a4346c │ ┌─System.String.IndexOfUnchecked
-  [il2cpp] 0x01a4346c │ └─System.String.IndexOfUnchecked
-  [il2cpp] 0x01a3cfbc │ ┌─System.String.FastAllocateString
-  [il2cpp] 0x01a3cfbc │ └─System.String.FastAllocateString
-  [il2cpp] 0x01a41f60 └─System.String.Replace
+  0x01a41f60 ┌─System.String.Replace
+  0x01a4346c │ ┌─System.String.IndexOfUnchecked
+  0x01a4346c │ └─System.String.IndexOfUnchecked
+  0x01a3cfbc │ ┌─System.String.FastAllocateString
+  0x01a3cfbc │ └─System.String.FastAllocateString
+  0x01a41f60 └─System.String.Replace
   ```
 
-- `detailed` reports both `onEnter` and `onLeave` nicely, plus every printable value.
+- `detailed` (a LOT slower then `full`!):
   ```
-  [il2cpp] 0x01a2f3e4 ┌─System.String.Concat(System.String str0 = "Creating AndroidJavaClass from ", System.String str1 = "com.unity3d.player.UnityPlayer")
-  [il2cpp] 0x01a3cfbc │ ┌─System.String.FastAllocateString(System.Int32 length = 61)
-  [il2cpp] 0x01a3cfbc │ └─System.String.FastAllocateString System.String = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer"
-  [il2cpp] 0x01a3f118 │ ┌─System.String.FillStringChecked(System.String dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", System.Int32 destPos = 0, System.String src = "Creating AndroidJavaClass from ")
-  [il2cpp] 0x01a3f118 │ └─System.String.FillStringChecked System.Void = undefined
-  [il2cpp] 0x01a3f118 │ ┌─System.String.FillStringChecked(System.String dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", System.Int32 destPos = 31, System.String src = "com.unity3d.player.UnityPlayer")
-  [il2cpp] 0x01a3f118 │ └─System.String.FillStringChecked System.Void = undefined
-  [il2cpp] 0x01a2f3e4 └─System.String.Concat System.String = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer"
+  0x01a2f3e4 ┌─System.String.Concat(str0 = "Creating AndroidJavaClass from ", str1 = "com.unity3d.player.UnityPlayer");
+  0x01a3cfbc │ ┌─System.String.FastAllocateString(length = 61);
+  0x01a3cfbc │ └─System.String.FastAllocateString = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer";
+  0x01a3f118 │ ┌─System.String.FillStringChecked(dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", destPos = 0, src = "Creating AndroidJavaClass from ");
+  0x01a3f118 │ └─System.String.FillStringChecked;
+  0x01a3f118 │ ┌─System.String.FillStringChecked(dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", destPos = 31, src = "com.unity3d.player.UnityPlayer");
+  0x01a3f118 │ └─System.String.FillStringChecked;
+  0x01a2f3e4 └─System.String.Concat = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer";
 
-  [il2cpp] 0x01a41f60 ┌─System.String.Replace(this = com.unity3d.player.UnityPlayer, System.Char oldChar = 46, System.Char newChar = 47)
-  [il2cpp] 0x01a4346c │ ┌─System.String.IndexOfUnchecked(this = com.unity3d.player.UnityPlayer, System.Char value = 46, System.Int32 startIndex = 0, System.Int32 count = 30)
-  [il2cpp] 0x01a4346c │ └─System.String.IndexOfUnchecked System.Int32 = 3
-  [il2cpp] 0x01a3cfbc │ ┌─System.String.FastAllocateString(System.Int32 length = 30)
-  [il2cpp] 0x01a3cfbc │ └─System.String.FastAllocateString System.String = "com/unity3d/player/UnityPlayer"
-  [il2cpp] 0x01a41f60 └─System.String.Replace System.String = "com/unity3d/player/UnityPlayer"
+  0x01a41f60 ┌─System.String.Replace(this = com.unity3d.player.UnityPlayer, oldChar = 46, newChar = 47);
+  0x01a4346c │ ┌─System.String.IndexOfUnchecked(this = com.unity3d.player.UnityPlayer, value = 46, startIndex = 0, count = 30);
+  0x01a4346c │ └─System.String.IndexOfUnchecked = 3;
+  0x01a3cfbc │ ┌─System.String.FastAllocateString(length = 30);
+  0x01a3cfbc │ └─System.String.FastAllocateString = "com/unity3d/player/UnityPlayer";
+  0x01a41f60 └─System.String.Replace = "com/unity3d/player/UnityPlayer";
   ```
 
 > The output is nicely coloured so you won't get crazy when inspecting the console.
