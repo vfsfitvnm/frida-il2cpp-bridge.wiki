@@ -34,6 +34,7 @@ Learn more about `packages.json` [here](https://docs.npmjs.com/cli/v7/configurin
   "main": "index.ts",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "frida-compile -o _.js -w index.ts",
     "attach": "run() { frida -U \"$1\" -l _.js --runtime=v8; }; run",
@@ -43,8 +44,8 @@ Learn more about `packages.json` [here](https://docs.npmjs.com/cli/v7/configurin
     "app1-spawn": "npm run spawn com.example.application1"
   },
   "devDependencies": {
-    "@types/frida-gum": "^17.1.0",
-    "frida-compile": "^10.2.4",
+    "@types/frida-gum": "^18.3.1",
+    "frida-compile": "^16.2.1",
     "frida-il2cpp-bridge": "*"
   }
 }
@@ -79,4 +80,4 @@ If you just want to add this module to an already existing project:
 $ npm install --save-dev frida-il2cpp-bridge
 ```
 
-You need to add `"moduleResolution": "node"` or `"module": "commonjs"`, in your `tsconfig.json` under `compilerOptions`.
+You need to add `"moduleResolution": "node"` or in your `tsconfig.json` under `compilerOptions`.
