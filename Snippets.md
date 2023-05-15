@@ -10,8 +10,8 @@ Il2Cpp.perform(() => {
 ```
 
 You import the global `Il2Cpp` object in the following way. \
-Before executing any `Il2Cpp` operation, the caller thread *should* be attached to the application domain; after the
-execution, it *should* be detached. I said "*should*" because it's not mandatory, however you can bump into some abort
+Before executing any `Il2Cpp` operation, the caller thread _should_ be attached to the application domain; after the
+execution, it _should_ be detached. I said "_should_" because it's not mandatory, however you can bump into some abort
 or access violation errors if you skip this step. \
 You can ensure this behavior wrapping your code inside a `Il2Cpp.perform` function - this wrapper also ensures any
 initialization process has finished. Given so, this function is asynchronous because it may need to wait for Il2Cpp
@@ -33,6 +33,7 @@ Il2Cpp.perform(() => {
     Il2Cpp.dump("custom_file_name", "/i/can/write/to/this/path");
 });
 ```
+
 This operation may require a directory path (e.g. a place where the application can write to) and a file name.
 If not provided, the code will just guess them; however it's not guaranteed to succeed.
 
@@ -52,43 +53,46 @@ class Mono.DataConverter.PackContext : System.Object
     System.Void .ctor(); // 0x012ef78c
 }
 ```
+
 ## Tracing
 
 ```ts
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const SystemString = Il2Cpp.Image.corlib.class("System.String");
+    const SystemString = Il2Cpp.corlib.class("System.String");
 
     // it traces method calls and returns
     Il2Cpp.trace()
         .classes(SystemString)
         .filterMethods(method => method.isStatic && method.returnType.equals(SystemString.type) && !method.isExternal)
         .and()
-        .attach("full");
+        .attach();
 
-    // detailed trace, it traces method calls and returns and it reports every value
-    Il2Cpp.trace()
-        .assemblies(Il2Cpp.Image.corlib.assembly)
+    // detailed trace, it traces method calls and returns and it reports every parameter
+    Il2Cpp.trace(true)
+        .assemblies(Il2Cpp.corlib.assembly)
         .filterClasses(klass => klass.namespace == "System")
         .filterParameters(param => param.type.equals(SystemString) && param.name == "msg")
         .and()
-        .assemblies(Il2Cpp.Image.corlib.assembly)
+        .assemblies(Il2Cpp.corlib.assembly)
         .filterMethods(method => method.name.toLowerCase().includes("begin"))
         .and()
-        .attach("detailed");
+        .attach();
 });
 ```
+
 `Il2Cpp.Tracer` follows the builder pattern in order to be flexible and, you know, this pattern is better than
 a custom domain specific language. A new builder must be created via `Il2Cpp.trace()`. After that, you can start searching in the whole domain or in a set of assemblies, classes or methods. Then, you can apply a custom filter via `filter*`. You push all the methods that meet the requirements in a private field using `and`. In this way, you can combine multiple requirements without writing complex filters (see the third example). \
-After `and` you can start over or you can start the actual tracing calling `attach` by specifying a the mode (`"full"` | `"detailed"`).
+After `and` you can start over or you can start the actual tracing calling `attach`.
 
 Uh, you don't need al this black magic? Do you just want to trace a single method?
+
 ```ts
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const Equals = Il2Cpp.Image.corlib.class("System.String").method("Equals");
+    const Equals = Il2Cpp.corlib.class("System.String").method("Equals");
 
     Il2Cpp.trace().methods(Equals).and().attach();
 
@@ -98,43 +102,45 @@ Il2Cpp.perform(() => {
 
 There are three already defined strategies you can follow in order to trace methods.
 
-- `full`:
-  ```
-  0x01a2f3e4 ┌─System.String.Concat
-  0x01a3cfbc │ ┌─System.String.FastAllocateString
-  0x01a3cfbc │ └─System.String.FastAllocateString
-  0x01a3f118 │ ┌─System.String.FillStringChecked
-  0x01a3f118 │ └─System.String.FillStringChecked
-  0x01a3f118 │ ┌─System.String.FillStringChecked
-  0x01a3f118 │ └─System.String.FillStringChecked
-  0x01a2f3e4 └─System.String.Concat
+-   `Il2Cpp.trace(false)`:
 
-  0x01a41f60 ┌─System.String.Replace
-  0x01a4346c │ ┌─System.String.IndexOfUnchecked
-  0x01a4346c │ └─System.String.IndexOfUnchecked
-  0x01a3cfbc │ ┌─System.String.FastAllocateString
-  0x01a3cfbc │ └─System.String.FastAllocateString
-  0x01a41f60 └─System.String.Replace
-  ```
+    ```
+    0x01a2f3e4 ┌─System.String::Concat
+    0x01a3cfbc │ ┌─System.String::FastAllocateString
+    0x01a3cfbc │ └─System.String::FastAllocateString
+    0x01a3f118 │ ┌─System.String::FillStringChecked
+    0x01a3f118 │ └─System.String::FillStringChecked
+    0x01a3f118 │ ┌─System.String::FillStringChecked
+    0x01a3f118 │ └─System.String::FillStringChecked
+    0x01a2f3e4 └─System.String::Concat
 
-- `detailed` (a LOT slower then `full`!):
-  ```
-  0x01a2f3e4 ┌─System.String.Concat(str0 = "Creating AndroidJavaClass from ", str1 = "com.unity3d.player.UnityPlayer");
-  0x01a3cfbc │ ┌─System.String.FastAllocateString(length = 61);
-  0x01a3cfbc │ └─System.String.FastAllocateString = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer";
-  0x01a3f118 │ ┌─System.String.FillStringChecked(dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", destPos = 0, src = "Creating AndroidJavaClass from ");
-  0x01a3f118 │ └─System.String.FillStringChecked;
-  0x01a3f118 │ ┌─System.String.FillStringChecked(dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", destPos = 31, src = "com.unity3d.player.UnityPlayer");
-  0x01a3f118 │ └─System.String.FillStringChecked;
-  0x01a2f3e4 └─System.String.Concat = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer";
+    0x01a41f60 ┌─System.String::Replace
+    0x01a4346c │ ┌─System.String::IndexOfUnchecked
+    0x01a4346c │ └─System.String::IndexOfUnchecked
+    0x01a3cfbc │ ┌─System.String::FastAllocateString
+    0x01a3cfbc │ └─System.String::FastAllocateString
+    0x01a41f60 └─System.String::Replace
+    ```
 
-  0x01a41f60 ┌─System.String.Replace(this = com.unity3d.player.UnityPlayer, oldChar = 46, newChar = 47);
-  0x01a4346c │ ┌─System.String.IndexOfUnchecked(this = com.unity3d.player.UnityPlayer, value = 46, startIndex = 0, count = 30);
-  0x01a4346c │ └─System.String.IndexOfUnchecked = 3;
-  0x01a3cfbc │ ┌─System.String.FastAllocateString(length = 30);
-  0x01a3cfbc │ └─System.String.FastAllocateString = "com/unity3d/player/UnityPlayer";
-  0x01a41f60 └─System.String.Replace = "com/unity3d/player/UnityPlayer";
-  ```
+-   `Il2Cpp.trace(true)` (a LOT slower then `false`!):
+
+    ```
+    0x01a2f3e4 ┌─System.String::Concat(str0 = "Creating AndroidJavaClass from ", str1 = "com.unity3d.player.UnityPlayer");
+    0x01a3cfbc │ ┌─System.String::FastAllocateString(length = 61);
+    0x01a3cfbc │ └─System.String::FastAllocateString = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer";
+    0x01a3f118 │ ┌─System.String::FillStringChecked(dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", destPos = 0, src = "Creating AndroidJavaClass from ");
+    0x01a3f118 │ └─System.String::FillStringChecked;
+    0x01a3f118 │ ┌─System.String::FillStringChecked(dest = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer", destPos = 31, src = "com.unity3d.player.UnityPlayer");
+    0x01a3f118 │ └─System.String::FillStringChecked;
+    0x01a2f3e4 └─System.String::Concat = "Creating AndroidJavaClass from com.unity3d.player.UnityPlayer";
+
+    0x01a41f60 ┌─System.String::Replace(this = com.unity3d.player.UnityPlayer, oldChar = 46, newChar = 47);
+    0x01a4346c │ ┌─System.String::IndexOfUnchecked(this = com.unity3d.player.UnityPlayer, value = 46, startIndex = 0, count = 30);
+    0x01a4346c │ └─System.String::IndexOfUnchecked = 3;
+    0x01a3cfbc │ ┌─System.String::FastAllocateString(length = 30);
+    0x01a3cfbc │ └─System.String::FastAllocateString = "com/unity3d/player/UnityPlayer";
+    0x01a41f60 └─System.String::Replace = "com/unity3d/player/UnityPlayer";
+    ```
 
 > The output is nicely coloured so you won't get crazy when inspecting the console.
 
@@ -144,20 +150,18 @@ There are three already defined strategies you can follow in order to trace meth
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const mscorlib = Il2Cpp.Domain.assembly("mscorlib").image;
+    const mscorlib = Il2Cpp.domain.assembly("mscorlib").image;
     const SystemType = mscorlib.class("System.Type");
 
-
     // +++ heap scanning using class descriptors +++
-    Il2Cpp.GC.choose(SystemType).forEach((instance: Il2Cpp.Object) => {
+    Il2Cpp.gc.choose(SystemType).forEach((instance: Il2Cpp.Object) => {
         // instance.class.type.name == "System.Type"
     });
     // --- heap scanning using class descriptors ---
 
-
     // +++ heap scanning using a memory snapshot +++
     const snapshot = Il2Cpp.MemorySnapshot.capture();
-    snapshot.objects.filter(Il2Cpp.Filtering.IsExactly(SystemType)).forEach((instance: Il2Cpp.Object) => {
+    snapshot.objects.filter(Il2Cpp.isExactly(SystemType)).forEach((instance: Il2Cpp.Object) => {
         // instance.class.type.name == "System.Type"
     });
     snapshot.free();
@@ -176,16 +180,16 @@ gather the inflated version (if any) via `Il2Cpp.Class.inflate` and `Il2Cpp.Meth
 Reference types (aka objects) all shares the same code: it is easy to retrieve virtual address in this case. Value types (aka primitives and structs) does not share any code.
 `inflate` will always return an inflated class or method (you must match the number of type arguments with the number of types you pass to `inflate`), but the returned value it's not
 necessarily a class or method that has been implemented.
+
 ```ts
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const SystemObject = Il2Cpp.Image.corlib.class("System.Object");
-    const SystemInt32 = Il2Cpp.Image.corlib.class("System.Int32");
-
+    const SystemObject = Il2Cpp.corlib.class("System.Object");
+    const SystemInt32 = Il2Cpp.corlib.class("System.Int32");
 
     // +++ inflating a generic class +++
-    const GenericList = Il2Cpp.Image.corlib.class("System.Collections.Generic.List<T>");
+    const GenericList = Il2Cpp.corlib.class("System.Collections.Generic.List<T>");
 
     // This class is shared among all reference types
     const SystemObjectList = GenericList.inflate(SystemObject);
@@ -194,9 +198,8 @@ Il2Cpp.perform(() => {
     const SystemInt32List = GenericList.inflate(SystemInt32);
     // --- inflating a generic class ---
 
-
     // +++ inflating a generic method +++
-    const FindAll = Il2Cpp.Image.corlib.class("System.Array").method("FindAll");
+    const FindAll = Il2Cpp.corlib.class("System.Array").method("FindAll");
     // FindAll is a generic method, its virtual address is null
 
     // This is the FindAll for every reference type
@@ -214,28 +217,28 @@ Il2Cpp.perform(() => {
 import "frida-il2cpp-bridge";
 
 Il2Cpp.perform(() => {
-    const mscorlib = Il2Cpp.Domain.assembly("mscorlib").image;
+    const mscorlib = Il2Cpp.domain.assembly("mscorlib").image;
     const SystemString = mscorlib.class("System.String");
 
     const IsNullOrEmpty = mscorlib.class("System.String").method<boolean>("IsNullOrEmpty");
     const MemberwiseClone = mscorlib.class("System.Object").method("MemberwiseClone");
 
-    const string = Il2Cpp.String.from("Hello, il2cpp!");
+    const string = Il2Cpp.string("Hello, il2cpp!");
 
     // static method invocation, it will return false
     const result0 = IsNullOrEmpty.invoke(string);
 
     // instance method invocation, it will return true
-    const result1 = string.object.method<boolean>("Contains").invoke(Il2Cpp.String.from("il2cpp"));
+    const result1 = string.object.method<boolean>("Contains").invoke(Il2Cpp.string("il2cpp"));
 
-    // 
+    //
     IsNullOrEmpty.implementation = function (value: Il2Cpp.String): boolean {
         value.content = "!"; // <--- onEnter
-                             // <--- onEnter
+        // <--- onEnter
         const result = this.method<boolean>("IsNullOrEmpty").invoke(value);
         // <--- onLeave
         console.log(result); // <--- onLeave
-        return !!result;     // <--- onLeave
+        return !!result; // <--- onLeave
     };
 
     //
@@ -251,36 +254,35 @@ Il2Cpp.perform(() => {
 });
 ```
 
-- #### Invocation
-  You can invoke any method using `invoke` (this is just an abstraction over `NativeFunction`).
+-   #### Invocation
 
+    You can invoke any method using `invoke` (this is just an abstraction over `NativeFunction`).
 
-- #### Replacement & Interception
-  You can replace and intercept any method implementation using `implementation` (this is just an abstraction over `Interceptor.replace` and `NativeCallback`). If the method is static, `this` will be a `Il2Cpp.Class`, or `Il2Cpp.Object` otherwise: the instance is artificially down-casted to the method declaring class. \
-  Some other examples:
-  ```ts
-  // System.Int32 GetByteCount(System.Char[] chars, System.Int32 index, System.Int32 count, System.Boolean flush);
-  GetByteCount.implementation =
-          function (chars: Il2Cpp.Array<number>, index: number, count: number, flush: boolean): number {}
-  
-  // System.Boolean InternalFallback(System.Char ch, System.Char*& chars);
-  InternalFallback.implementation = 
-          function (ch: number, chars: Il2Cpp.Reference<Il2Cpp.Pointer<number>>): boolean {}
-  ```
+-   #### Replacement & Interception
 
+    You can replace and intercept any method implementation using `implementation` (this is just an abstraction over `Interceptor.replace` and `NativeCallback`). If the method is static, `this` will be a `Il2Cpp.Class`, or `Il2Cpp.Object` otherwise: the instance is artificially down-casted to the method declaring class. \
+    Some other examples:
 
-- #### Overloading
-  You can get the overload of any method specifying the parameter type names:
-  ```cs
-  // mscorlib.dll
-  class Locale : System.Object
-  {
-      static System.String GetText(System.String msg); // 0x00a281b0
-      static System.String GetText(System.String fmt, System.Object[] args); // 0x00a281c0
-  }
-  ```
-  ```ts
-  const Locale = Il2Cpp.Image.corlib.class("Locale");
-  const GetText = Locale.method("GetText"); // <--- 0x00a281b0
-  const GetText2 = GetText.overload("System.String", "System.Object[]"); // <--- 0x00a281c0
-  ```
+    ```ts
+    // System.Int32 GetByteCount(System.Char[] chars, System.Int32 index, System.Int32 count, System.Boolean flush);
+    GetByteCount.implementation = function (chars: Il2Cpp.Array<number>, index: number, count: number, flush: boolean): number {};
+
+    // System.Boolean InternalFallback(System.Char ch, System.Char*& chars);
+    InternalFallback.implementation = function (ch: number, chars: Il2Cpp.Reference<Il2Cpp.Pointer<number>>): boolean {};
+    ```
+
+-   #### Overloading
+    You can get the overload of any method specifying the parameter type names:
+    ```cs
+    // mscorlib.dll
+    class Locale : System.Object
+    {
+        static System.String GetText(System.String msg); // 0x00a281b0
+        static System.String GetText(System.String fmt, System.Object[] args); // 0x00a281c0
+    }
+    ```
+    ```ts
+    const Locale = Il2Cpp.corlib.class("Locale");
+    const GetText = Locale.method("GetText"); // <--- 0x00a281b0
+    const GetText2 = GetText.overload("System.String", "System.Object[]"); // <--- 0x00a281c0
+    ```
