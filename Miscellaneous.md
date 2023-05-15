@@ -1,19 +1,3 @@
-## Dump parsing
-The following Ghidra script parses the dumped methods (e.g. `Il2Cpp.perform(() => Il2Cpp.dump().methods().build())`) and renames the library functions.
-
-```py
-from ghidra.program.model.address import AddressFactory
-from ghidra.program.model.symbol.SourceType import USER_DEFINED
-
-addressFactory = getAddressFactory()
-
-with open("/path/to/dump.ms", "r") as file:
-    for line in file:
-        function = getFunctionAt(addressFactory.getAddress(line[:10]))
-        if function:
-            function.setName(line[11:-1], USER_DEFINED)
-```
-
 ## Private things
 This is just a spaghetti script that finds the differences among Unity [headers](https://github.com/nneonneo/Il2CppVersions):
 ```py
