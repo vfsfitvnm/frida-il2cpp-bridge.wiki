@@ -59,16 +59,17 @@ Learn more about `tsconfig.json` [here](https://www.typescriptlang.org/docs/hand
 {
   "compilerOptions": {
     "target": "esnext",
-    "lib": [
-      "es2020"
-    ],
+    "lib": [ "es2022" ],
     "experimentalDecorators": true,
-    "module": "commonjs",
-    "allowJs": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "strict": true
-  }
+    "module": "esnext",
+    "allowJs": false,
+    "noEmit": false,
+    "esModuleInterop": false,
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "sourceMap": true
+  },
+  "files": [ "index.ts" ]
 }
 ```
 
