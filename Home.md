@@ -70,7 +70,7 @@ In other words, unboxing an object simply returns its handle *plus* the object h
 If you override a method implementation and specify types for any of its parameters, you now must tell the TypeScript compiler to stop complaining. \
 Setters cannot have generics, and TypeScript complains if we try to narrow down an union type, sadly. And I don't want to use `any`.
 
-- Add  `Il2Cpp.Class::isStruct`: \
+#### Add `Il2Cpp.Class::isStruct`
 A property to determine whether the class is a `struct`.
 ```ts
 Il2Cpp.perform(() => {
@@ -79,7 +79,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add  `Il2Cpp.ValueType::method` and `Il2Cpp.ValueType::tryMethod`
+#### Add `Il2Cpp.ValueType::method`
 You can now invoke methods against value types, without having to box them! **Keep in mind only struct methods can be invoked without boxing.**
 ```ts
 Il2Cpp.perform(() => {
@@ -90,7 +90,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add  `Il2Cpp.Object::monitor`
+#### Add `Il2Cpp.Object::monitor`
 An object to incapsulate synchronization-related methods. These methods are rarely used, so I decided to move them away from `Il2Cpp.Object` to avoid clogging more significant APIs.
 ```ts
 Il2Cpp.perform(() => {
@@ -104,16 +104,41 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Drop  `Il2Cpp.Object::enter`, `Il2Cpp.Object::exit`, `Il2Cpp.Object::pulse`, `Il2Cpp.Object::pulseAll`, `Il2Cpp.Object::tryEnter`, `Il2Cpp.Object::tryWait` and `Il2Cpp.Object::wait`
-Superseded by `Il2Cpp.Object.Monitor::enter`, `Il2Cpp.Object.Monitor::exit`, `Il2Cpp.Object.Monitor::pulse`, `Il2Cpp.Object.Monitor::pulseAll`, `Il2Cpp.Object.Monitor::tryEnter`, `Il2Cpp.Object.Monitor::tryWait` and `Il2Cpp.Object.Monitor::wait`, respectively.
+#### Drop `Il2Cpp.Object::enter`
+
+Superseded by `Il2Cpp.Object.Monitor::enter`
 ```ts
 Il2Cpp.perform(() => {
     const object = Il2Cpp.string("hello").object;
     
     // old
-    object.pulseAll();      
+    object.enter();      
 
     // new
-    object.monitor.pulseAll();
+    object.monitor.enter();
 });
 ```
+
+#### Drop `Il2Cpp.Object::exit`
+
+Superseded by `Il2Cpp.Object.Monitor::exit`
+
+#### Drop `Il2Cpp.Object::pulse`
+
+Superseded by `Il2Cpp.Object.Monitor::pulse`
+
+#### Drop `Il2Cpp.Object::pulseAll`
+
+Superseded by `Il2Cpp.Object.Monitor::pulseAll`
+
+#### Drop `Il2Cpp.Object::tryEnter`
+
+Superseded by `Il2Cpp.Object.Monitor::tryEnter`
+
+#### Drop `Il2Cpp.Object::tryWait`
+
+Superseded by `Il2Cpp.Object.Monitor::tryWait`
+
+#### Drop `Il2Cpp.Object::wait`
+
+Superseded by `Il2Cpp.Object.Monitor::wait`
