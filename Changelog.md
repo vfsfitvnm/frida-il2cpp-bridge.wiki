@@ -198,3 +198,43 @@ Superseded by `Il2Cpp.Class::generics`.
 
 #### Drop `Il2Cpp.Method::genericParametersLength`
 Superseded by `Il2Cpp.Method::generics`.
+
+## v0.8.2
+
+Here we are with a new, small release.
+
+#### Early instrumentation
+
+You might have been in a scenario were you wanted to trace a set of methods during the startup of the target process. Unfortunately, due to how `Il2Cpp::perform` and the internal `Il2Cpp::initialize` were designed, you might not have found what you were looking for.
+
+In fact, `Il2Cpp::perform` always tried to execute the given block on the thread it was called from (e.g. the Frida's one). It means that it was not possible to execute the given block in a **blocking fashion**: the main thread was able to perform possibly a lot of method calls and `frida-il2cpp-bridge` had no chance to catch them.
+
+I'm thrilled to announce **early instrumentation is now possible** - just pass `"main"` to `Il2Cpp::perform`:
+```ts
+Il2Cpp.perform(() => {
+    // code here
+}, "main");
+```
+The `"main"` flag has a double function:
+- If IL2CPP has not been initialized yet, your code is executed right after `il2cpp_init`, so that the rest of the original execution flow is resumed only after your callback. For instance, you now have all the time to set up your `Il2Cpp::Tracer`.
+- If IL2CPP has already been initialized, your code is just scheduled on the main thread - i.e. a shorthand for:
+  ```ts
+  Il2Cpp.perform(() => {
+      Il2Cpp.mainThread.schedule(() => {
+          // code here
+      });
+  }, "free");
+  ```
+
+In other words, the `"main"` flag ensures the given callback is executed on the main thread.
+
+#### Better `Il2Cpp::perform` flag names
+
+The second optional `Il2Cpp::perform` parameter now accepts:
+-   `"free"` (*it was `"always"`*) immediately detaches the caller thread after executing the given block;
+-   `"bind"`  (*it was `"lazy"`*) (*default*) detaches the caller thread only when the script is going to be reloaded or destroyed
+-   `"leak"` (*it was `"never"`*) never detaches the caller thread explicitly.
+-  `"main"` (*new*):  ensures the given callback is executed on the main thread.
+
+#### Drop `Il2Cpp.Thread::schedule::delayMs`
+It relied on Frida's `setTimeout`, which schedules the callback on the Frida's thread. It didn't play well with our threading model.
