@@ -162,3 +162,39 @@ Il2Cpp.perform(() => {
 ```
 
 #### Improve and fix some annoyances related to native modules hooking
+
+## v0.8.3
+
+#### Add  `Il2Cpp.Class::generics`
+A property to get the generics of a class, so that you can quickly inflate another `Il2Cpp.Class` or a `Il2Cpp.Method` using the same types.
+Thanks, @Flechaa!
+```ts
+Il2Cpp.perform(() => {
+    const SystemObject = Il2Cpp.corlib.class("System.Object");
+    const SystemAction = Il2Cpp.corlib.class("System.Action`1");
+    const SystemActionObject = SystemAction.inflate(SystemObject);
+    
+    console.log(SystemObject.generics); // []
+    console.log(SystemAction.generics); // [T]
+    console.log(SystemActionObject.generics); // [System.Object]
+});
+```
+
+#### Add  `Il2Cpp.Method::generics`
+A property to get the generics of a method, so that you can quickly inflate another `Il2Cpp.Method` or a `Il2Cpp.Class` using the same types.
+Thanks, @Flechaa!
+```ts
+Il2Cpp.perform(() => {
+    const SystemArray = Il2Cpp.corlib.class("System.Array");
+    
+    console.log(SystemArray.method("CreateInstance").generics); // []
+    console.log(SystemArray.method("AsReadOnly").generics); // [T]
+    console.log(SystemArray.method("AsReadOnly").inflate(SystemArray).generics); // [System.Array]
+});
+```
+
+#### Drop `Il2Cpp.Class::genericParametersLength`
+Superseded by `Il2Cpp.Class::generics`.
+
+#### Drop `Il2Cpp.Method::genericParametersLength`
+Superseded by `Il2Cpp.Method::generics`.
