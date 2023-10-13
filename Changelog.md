@@ -1,6 +1,6 @@
 ## v0.9.0
 
-#### Bind `this` to a `Il2Cpp.ValueType`
+**▶ Bind `this` to a `Il2Cpp.ValueType`**\
 Historically, when overriding a method implementation, `this` was either a `Il2Cpp.Class` (in case of static methods) or a `Il2Cpp.Object` (in case of instance methods).
 
 In the following example, we are trying to hook `UnityEngine.Rect::get_x` (an instance method of a **struct**), so we write:
@@ -43,11 +43,11 @@ Il2Cpp.perform(() => {
 ```
 In other words, unboxing an object simply returns its handle *plus* the object header size.
 
-#### Use `@ts-ignore`
+**▶ Use `@ts-ignore`**\
 If you override a method implementation and specify types for any of its parameters, you now must tell the TypeScript compiler to stop complaining. \
 Setters cannot have generics, and TypeScript complains if we try to narrow down an union type, sadly. And I don't want to use `any`.
 
-#### Add `Il2Cpp.Class::isStruct`
+**▶ Add `Il2Cpp.Class::isStruct`**\
 A property to determine whether the class is a `struct`.
 ```ts
 Il2Cpp.perform(() => {
@@ -56,7 +56,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp.ValueType::method`
+**▶ Add `Il2Cpp.ValueType::method`**\
 You can now invoke methods against value types, without having to box them! **Keep in mind only struct methods can be invoked without boxing.**
 ```ts
 Il2Cpp.perform(() => {
@@ -67,7 +67,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp.Object::monitor`
+**▶ Add `Il2Cpp.Object::monitor`**\
 An object to incapsulate synchronization-related methods. These methods are rarely used, so I decided to move them away from `Il2Cpp.Object` to avoid clogging more significant APIs.
 ```ts
 Il2Cpp.perform(() => {
@@ -81,8 +81,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Drop `Il2Cpp.Object::enter`
-
+**▶ Drop `Il2Cpp.Object::enter`**\
 Superseded by `Il2Cpp.Object.Monitor::enter`
 ```ts
 Il2Cpp.perform(() => {
@@ -96,33 +95,27 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Drop `Il2Cpp.Object::exit`
-
+**▶ Drop `Il2Cpp.Object::exit`**\
 Superseded by `Il2Cpp.Object.Monitor::exit`
 
-#### Drop `Il2Cpp.Object::pulse`
-
+**▶ Drop `Il2Cpp.Object::pulse`**\
 Superseded by `Il2Cpp.Object.Monitor::pulse`
 
-#### Drop `Il2Cpp.Object::pulseAll`
-
+**▶ Drop `Il2Cpp.Object::pulseAll`**\
 Superseded by `Il2Cpp.Object.Monitor::pulseAll`
 
-#### Drop `Il2Cpp.Object::tryEnter`
-
+**▶ Drop `Il2Cpp.Object::tryEnter`**\
 Superseded by `Il2Cpp.Object.Monitor::tryEnter`
 
-#### Drop `Il2Cpp.Object::tryWait`
-
+**▶ Drop `Il2Cpp.Object::tryWait`**\
 Superseded by `Il2Cpp.Object.Monitor::tryWait`
 
-#### Drop `Il2Cpp.Object::wait`
-
+**▶ Drop `Il2Cpp.Object::wait`**\
 Superseded by `Il2Cpp.Object.Monitor::wait`
 
 ## v0.8.7
 
-#### Add  `IL2CPP_MODULE_NAME`
+**▶ Add  `IL2CPP_MODULE_NAME`**\
 A variable to override the default module name where IL2CPP exports should be searched into. It's for advanced use cases. 
 ```ts
 (gloablThis as any).IL2CPP_MODULE_NAME = "whatever";
@@ -132,7 +125,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add  `IL2CPP_UNITY_VERSION`
+**▶ Add  `IL2CPP_UNITY_VERSION`**\
 A variable to set/override the Unity version for when it cannot be detected automatically. It's for advanced use cases.
 ```ts
 (gloablThis as any).IL2CPP_UNITY_VERSION = "2019.2.3f1";
@@ -142,7 +135,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add  `IL2CPP_EXPORTS`
+**▶ Add  `IL2CPP_EXPORTS`**\
 A variable to specify IL2CPP exports providers. It's for advanced use cases, for instance when some IL2CPP exports are stripped/hidden/renamed and cannot be detected automatically.
 ```ts
 declare global {
@@ -161,11 +154,11 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Improve and fix some annoyances related to native modules hooking
+**▶ Improve and fix some annoyances related to native modules hooking**
 
 ## v0.8.3
 
-#### Add  `Il2Cpp.Class::generics`
+**▶ Add  `Il2Cpp.Class::generics`**\
 A property to get the generics of a class, so that you can quickly inflate another `Il2Cpp.Class` or a `Il2Cpp.Method` using the same types.
 Thanks, @Flechaa!
 ```ts
@@ -180,7 +173,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add  `Il2Cpp.Method::generics`
+**▶ Add  `Il2Cpp.Method::generics`**\
 A property to get the generics of a method, so that you can quickly inflate another `Il2Cpp.Method` or a `Il2Cpp.Class` using the same types.
 Thanks, @Flechaa!
 ```ts
@@ -193,18 +186,17 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Drop `Il2Cpp.Class::genericParametersLength`
+**▶ Drop `Il2Cpp.Class::genericParametersLength`**\
 Superseded by `Il2Cpp.Class::generics`.
 
-#### Drop `Il2Cpp.Method::genericParametersLength`
+**▶ Drop `Il2Cpp.Method::genericParametersLength`**\
 Superseded by `Il2Cpp.Method::generics`.
 
 ## v0.8.2
 
 Here we are with a new, small release.
 
-#### Early instrumentation
-
+**▶ Early instrumentation**\
 You might have been in a scenario were you wanted to trace a set of methods during the startup of the target process. Unfortunately, due to how `Il2Cpp::perform` and the internal `Il2Cpp::initialize` were designed, you might not have found what you were looking for.
 
 In fact, `Il2Cpp::perform` always tried to execute the given block on the thread it was called from (e.g. the Frida's one). It means that it was not possible to execute the given block in a **blocking fashion**: the main thread was able to perform possibly a lot of method calls and `frida-il2cpp-bridge` had no chance to catch them.
@@ -228,23 +220,21 @@ The `"main"` flag has a double function:
 
 In other words, the `"main"` flag ensures the given callback is executed on the main thread.
 
-#### Better `Il2Cpp::perform` flag names
-
+**▶ Better `Il2Cpp::perform` flag names**\
 The second optional `Il2Cpp::perform` parameter now accepts:
 -   `"free"` (*it was `"always"`*) immediately detaches the caller thread after executing the given block;
 -   `"bind"`  (*it was `"lazy"`*) (*default*) detaches the caller thread only when the script is going to be reloaded or destroyed
 -   `"leak"` (*it was `"never"`*) never detaches the caller thread explicitly.
 -  `"main"` (*new*):  ensures the given callback is executed on the main thread.
 
-#### Drop `Il2Cpp.Thread::schedule::delayMs`
+**▶ Drop `Il2Cpp.Thread::schedule::delayMs`**\
 It relied on Frida's `setTimeout`, which schedules the callback on the Frida's thread. It didn't play well with our threading model.
 
 ## v0.8.1
 
 This is another important release!
 
-#### JS vs C
-
+**▶ JS vs C**\
 Internally, `frida-il2cpp-bridge` used a `CModule` to implement missing or additional IL2CPP internals (let's refer to these ones as _internal fallbacks_). \
 This solution allowed the codebase to not be aware whether a specific IL2CPP internal was present or not, and had a positive impact on code consistency.
 
@@ -260,8 +250,7 @@ However, after writing a proof of concept, I realized it wasn't worth it.
 
 Eventually, my final decision was to implement the internal fallbacks in JS (exception made for `Il2Cpp::MemorySnapshot` internals): 20645bb70cf8e77862addaafee779e8b11abbe76.
 
-#### New threading model
-
+**▶ New threading model**\
 `Il2Cpp::perform` does four things jobs: wait for IL2CPP to be loaded and initialized, ensure the caller thread to IL2CPP, execute the given block and then detach the caller thread it has been previously attached by `frida-il2cpp-bridge`.
 
 In case you were wondering, I don't exactly know what "attaching to IL2CPP" really does, but it is necessary to do some IL2CPP related stuff. Moreover, when a thread is attached, the garbage collector tracks the resources the thread allocates, so that they can be freed when the thread detaches.
@@ -340,8 +329,7 @@ Now, the previous snippet has the following outcome:
 // >> true
 ```
 
-#### Tracing
-
+**▶ Tracing**\
 Some major refactorings were made to `Il2Cpp::Tracer`.
 
 Firstly, tracers are now thread-specific - the default intercepted thread is the main one.
@@ -400,8 +388,7 @@ Il2Cpp.perform(() => {
 
 I strongly suggest you to use TypeScript with a language server, so you can easily inspect what you can or cannot call now.
 
-#### Make `Il2Cpp.Class::initialize` return `this`
-
+**▶ Make `Il2Cpp.Class::initialize` return `this`**
 ```ts
 Il2Cpp.perform(() => {
     // old
@@ -413,14 +400,12 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Fix `Il2Cpp.Thread::id` on Windows (#195)
+**▶ Fix `Il2Cpp.Thread::id` on Windows (#195)**
 
-#### Rename `Il2Cpp::Api` to `Il2Cpp::api`
-
+**▶ Rename `Il2Cpp::Api` to `Il2Cpp::api`**\
 It is now an object literal.
 
-#### Rename `Il2Cpp.Class::valueSize` to `Il2Cpp.Class::valueTypeSize`
-
+**▶ Rename `Il2Cpp.Class::valueSize` to `Il2Cpp.Class::valueTypeSize`**
 ```ts
 Il2Cpp.perform(() => {
     const SystemString = Il2Cpp.corlib.class("System.String");
@@ -433,13 +418,12 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Drop `Il2Cpp::Runtime`
-
+**▶ Drop `Il2Cpp::Runtime`**\
 It had no practical use cases.
 
 ## v0.8.0
 
-#### Add `Il2Cpp.Backtracer`
+**▶ Add `Il2Cpp.Backtracer`**\
 Similar to `Il2Cpp.Tracer`, but it prints the method backtrace instead, i.e. a stack of IL2CPP methods. \
 This is still a **very** experimental feature, and slows down real large applications. Don't attach it to a whole assembly!
 
@@ -454,10 +438,10 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::mainThread`
+**▶ Add `Il2Cpp::mainThread`**\
 A shorthand for `Il2Cpp.attachedThreads[0]`.
 
-#### Add `Il2Cpp::domain`
+**▶ Add `Il2Cpp::domain`**\
 A property to access the application domain.
 
 ```ts
@@ -470,7 +454,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::corlib`
+**▶ Add `Il2Cpp::corlib`**\
 A property to access the COR library image.
 
 ```ts
@@ -483,7 +467,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::delegate`
+**▶ Add `Il2Cpp::delegate`**\
 An helper function for painlessly creating delegates. It returns a `Il2Cpp.Object` of the given delegate class.
 
 ```ts
@@ -502,7 +486,7 @@ Il2Cpp.perform(() => {
 // Whoa, it works!
 ```
 
-#### Add `Il2Cpp::array`
+**▶ Add `Il2Cpp::array`**\
 An helper function for creating arrays.
 
 ```ts
@@ -515,7 +499,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::string`
+**▶ Add `Il2Cpp::string`**\
 An helper function for creating strings.
 
 ```ts
@@ -528,7 +512,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::reference`
+**▶ Add `Il2Cpp::reference`**\
 An helper function for creating references.
 
 ```ts
@@ -541,7 +525,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::memorySnapshot`
+**▶ Add `Il2Cpp::memorySnapshot`**\
 An helper function for creating a memory snapshot without worrying to free it afterwards.
 
 ```ts
@@ -552,7 +536,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::is`
+**▶ Add `Il2Cpp::is`**\
 An helper function for creating a filter for `Il2Cpp.Object` based on the assignability of a class.
 
 ```ts
@@ -568,7 +552,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::isExactly`
+**▶ Add `Il2Cpp::isExactly`**\
 An helper function for creating a filter for `Il2Cpp.Object` based on the equality of a class.
 
 ```ts
@@ -584,7 +568,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::application`
+**▶ Add `Il2Cpp::application`**\
 An object literal containing possibly useful information about the application.
 
 ```ts
@@ -601,7 +585,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp::gc`
+**▶ Add `Il2Cpp::gc`**\
 An object literal containing garbage collector related functions and properties.
 
 ```ts
@@ -614,7 +598,7 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Add `Il2Cpp.Class::fullName`
+**▶ Add `Il2Cpp.Class::fullName`**\
 A convenient accessor for having the namespace of a class concatenated to its name. It may return a different result than `Il2Cpp.Type::name`.
 
 ```ts
@@ -629,7 +613,7 @@ Il2Cpp.perform(() => {
 // System.Action<T>
 ```
 
-#### Add `Il2Cpp.Thread::managedId`
+**▶ Add `Il2Cpp.Thread::managedId`**\
 Returns the C# (?) thread id; the main thread is _expected_ to have `1`.
 
 ```ts
@@ -638,10 +622,10 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Fix `Il2Cpp.gc::choose`
+**▶ Fix `Il2Cpp.gc::choose`**\
 Previously, it made the application crash on Unity 2021.1 and up; now _should_ be fixed, or it shouldn't happen frequently at least. Please report a bug with a reproducible example if the issue persists.
 
-#### Fix `Il2Cpp.Thread::id`
+**▶ Fix `Il2Cpp.Thread::id`**\
 Previously, it wasn't working on Windows due to an access violation error. However, I couldn't test its correctness: please let me know if the following snippet works (or not).
 
 ```ts
@@ -651,39 +635,38 @@ Il2Cpp.perform(() => {
 });
 ```
 
-#### Rename `Il2Cpp.GC.Handle` to `Il2Cpp.GCHandle`
+**▶ Rename `Il2Cpp.GC.Handle` to `Il2Cpp.GCHandle`**\
 A consequence of adding `Il2Cpp::gc`.
 
-#### Drop `Il2Cpp::scheduleOnInitializerThread`
+**▶ Drop `Il2Cpp::scheduleOnInitializerThread`**\
 It was a temporary and wobbly solution. Superseded by `Il2Cpp.mainThread::schedule`.
 
-#### Drop `Il2Cpp.Image::corlib`
+**▶ Drop `Il2Cpp.Image::corlib`**\
 Superseded by `Il2Cpp::corlib`.
 
-#### Drop `Il2Cpp.Array::from`
+**▶ Drop `Il2Cpp.Array::from`**\
 Superseded by `Il2Cpp::array`.
 
-#### Drop `Il2Cpp.String::from`
+**▶ Drop `Il2Cpp.String::from`**\
 Superseded by `Il2Cpp::string`.
 
-#### Drop `Il2Cpp.Reference::to`
+**▶ Drop `Il2Cpp.Reference::to`**\
 Superseded by `Il2Cpp::reference`.
 
-#### Drop `Il2Cpp::applicationIdentifier`
+**▶ Drop `Il2Cpp::applicationIdentifier`**\
 Superseded by `Il2Cpp.application::identifier`.
 
-#### Drop `Il2Cpp::applicationDataPath`
+**▶ Drop `Il2Cpp::applicationDataPath`**\
 Superseded by `Il2Cpp.application::dataPath`.
 
-#### Drop `Il2Cpp::applicationVersion`
+**▶ Drop `Il2Cpp::applicationVersion`**\
 Superseded by `Il2Cpp.application::version`.
 
-#### Drop `Il2Cpp::GC`
+**▶ Drop `Il2Cpp::GC`**\
 Superseded by `Il2Cpp::gc`.
 
-#### Drop `Il2Cpp.Filtering::is`
+**▶ Drop `Il2Cpp.Filtering::is`**\
 Superseded by `Il2Cpp::is`.
 
-#### Drop `Il2Cpp.Filtering::isExactly`
+**▶ Drop `Il2Cpp.Filtering::isExactly`**\
 Superseded by `Il2Cpp::isExactly`.
-
