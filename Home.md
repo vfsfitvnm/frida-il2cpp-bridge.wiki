@@ -66,7 +66,7 @@ Il2Cpp.perform(() => {
 ```
 In other words, unboxing an object simply returns its handle *plus* the object header size.
 
-#### Use `@<!-- -->ts-ignore`
+#### Use `@ts-ignore`
 If you override a method implementation and specify types for any of its parameters, you now must tell the TypeScript compiler to stop complaining. \
 Setters cannot have generics, and TypeScript complains if we try to narrow down an union type, sadly. And I don't want to use `any`.
 
