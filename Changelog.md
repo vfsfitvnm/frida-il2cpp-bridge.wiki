@@ -1,3 +1,8 @@
+## v0.9.1
+
+This is a small release to fix a few bugs. \
+Diff: https://github.com/vfsfitvnm/frida-il2cpp-bridge/compare/v0.9.0...v0.9.1
+
 ## v0.9.0
 
 **▶ Bind `this` to a `Il2Cpp.ValueType`**\
