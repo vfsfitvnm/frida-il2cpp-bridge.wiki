@@ -1,3 +1,42 @@
+## v0.10.0
+
+### Deprecated
+- `Il2Cpp::dump` and `Il2Cpp::dumpTree` in favor of the CLI tool;
+
+### Added
+- `frida-il2cpp-bridge` CLI tool (https://github.com/vfsfitvnm/frida-il2cpp-bridge?tab=readme-ov-file#cli);
+- `Il2Cpp::dumpTree` to generate a dump in a directory-tree style:
+  ```ts
+  Il2Cpp.perform(() => {
+      Il2Cpp.dumpTree();
+  });
+  ```
+- `Il2Cpp.Object::base` to "cast" the current object to its parent class (this allows selecting overridden members);
+- `Il2Cpp.Class::hierarchy` to get the hiearchy of a `Il2Cpp.Class`;
+- `Il2Cpp.Class::pointerClass` to get e.g. `System.Int32*` given `System.Int32`;
+- `Il2Cpp.Class::genericClass` to get the generic class definition of a given inflated class, e.g. `` Foo`1 `` given `Foo<System.Int32>`;
+- `Il2Cpp::$config` to specify module configuration parameters;
+
+### Fixed
+- `Il2Cpp.Method::inflate` now looks for overloads in class hierarchy instead before throwing an error;
+- `Il2Cpp.Object::tryField` and `Il2Cpp.Object::tryMethod` now return `null` instead of throwing an error in case a static field was selected;
+- `Il2Cpp.Object::tryMethod` now looks for overloads in class hierarchy in case a static method was selected;
+- `Il2Cpp::perform` not detaching thread in case of exceptions;
+- `Il2Cpp.Method.ReturnType` now also contains `Il2Cpp.Reference`;
+
+### Changed
+- `Il2Cpp::api` is renamed to `Il2Cpp::exports`;
+- `Il2Cpp.Method::overload` now accepts `Il2Cpp.Class` along class names (`string`s);
+- `Il2Cpp.Class::namespace` now returns `undefined` instead of an empty `string`;
+- `Il2Cpp.Type::enum` is renamed to `Il2Cpp.Type::Enum`;
+- `Il2Cpp.Type::Enum` now behavies like a real TypeScript `enum`;
+- `Il2Cpp.Thread::schedule` now fallbacks to Frida's `Process::runOnThread` in case scheduling cannot be achieved using C# api;
+- `Il2Cpp::application.identifier` now fallbacks to process name instead of returning `null`;
+- `Il2Cpp::application.version` now fallbacks to a IL2CPP module exports hash instead of returning `null`;
+
+### Removed
+- `IL2CPP_MODULE_NAME`, `IL2CPP_UNITY_VERSION`, `IL2CPP_EXPORTS` in favor of `Il2Cpp::$config`;
+
 ## v0.9.1
 
 This is a small release to fix a few bugs. \
