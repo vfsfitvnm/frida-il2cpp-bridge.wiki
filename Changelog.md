@@ -1,3 +1,24 @@
+## v0.11.0
+
+### Added
+- `Il2Cpp::boxed` to quickly create boxed primitives:
+  ```ts
+  Il2Cpp.perform(() => {
+      const boolean: Il2Cpp.Object = Il2Cpp.boxed(true);
+      const pointer: Il2Cpp.Object = Il2Cpp.boxed(ptr(12345);
+      const integer: Il2Cpp.Object = Il2Cpp.boxed(1282, "uint64");
+  });
+  ```
+  More examples: https://github.com/vfsfitvnm/frida-il2cpp-bridge/blob/165c4e845a26ef26daad935e42a777a83c15253c/test/agent/src/index.ts#L308-L328;
+- `Il2Cpp::attachedThread` has a fallback in case `il2cpp_thread_get_all_attached_threads` is missing;
+
+### Fixed
+- `<Module>` class is not considered mandatory anymore (it was internally used in some fallback implementations);
+- `Il2Cpp.Method::toString` now adds generic type parameters;
+- `dump` CLI command doesn't emit thread static fields two times anymore;
+- https://github.com/vfsfitvnm/frida-il2cpp-bridge/issues/579;
+
+
 ## v0.10.0
 
 ### Deprecated
