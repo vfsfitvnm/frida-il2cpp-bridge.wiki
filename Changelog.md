@@ -1,3 +1,7 @@
+## v0.12.0
+
+Support Frida 17.
+
 ## v0.11.0
 
 ### Added
