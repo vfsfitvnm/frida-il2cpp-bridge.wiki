@@ -1,3 +1,19 @@
+## v0.13.0
+
+### Added
+- `Il2Cpp::nullable` to quickly create nullable primitive or value type (e.g. `bool?`):
+  ```ts
+  Il2Cpp.perform(() => {
+      const boolean: Il2Cpp.ValueType = Il2Cpp.nullable(true);
+      const nullInt: Il2Cpp.ValueType = Il2Cpp.nullable(null, Il2Cpp.corlib.class("System.Int32"));
+  });
+  ```
+  More examples: https://github.com/vfsfitvnm/frida-il2cpp-bridge/blob/6c283990dbf707accbcf943a3407e50430b61d80/test/agent/src/index.ts#L599-L615;
+- Support for Unity 6000.3.x;
+
+### Fixed
+- `Il2Cpp.Method::generics` leading to a native exception because it could be invoked on _inflated, non-generic_ methods, not sure how this was not caught earlier ([`deaedf7`](https://github.com/vfsfitvnm/frida-il2cpp-bridge/commit/deaedf7f00dba06e7a29041a666c0b78ab74f742));
+
 ## v0.12.0
 
 Support Frida 17.
