@@ -1,3 +1,8 @@
+## v0.13.1
+
+### Fixed
+- `Il2Cpp::perform` could lead to a deadlock due to IL2CPP loading and initialization not being addressed correctly ([#731](https://github.com/vfsfitvnm/frida-il2cpp-bridge/pull/731)). Thank you, @Flechaa!
+
 ## v0.13.0
 
 ### Added
