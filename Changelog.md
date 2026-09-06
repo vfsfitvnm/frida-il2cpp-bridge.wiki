@@ -1,3 +1,51 @@
+## v0.14.0
+
+### Added
+
+- `Il2Cpp.Method::fromVirtualAddress`, `Il2Cpp.Method::fromRelativeVirtualAddress`, and `Il2Cpp.Method::fromAnyAddress` to resolve methods from native addresses:
+
+  ```ts
+  const virtualAddress: NativePointer = ...;
+  const method = Il2Cpp.Method.fromVirtualAddress(virtualAddress);
+
+  const methodByRva = Il2Cpp.Method.fromRelativeVirtualAddress("0x004ac1e");
+
+  const address: NativePointer = ...;
+  const methodByAddress = Il2Cpp.Method.fromAnyAddress(address);
+  ```
+
+- `Il2Cpp.Thread::fromId` to retrieve an IL2CPP thread from a native thread ID:
+
+  ```ts
+  async function findAllThreads() {
+      const promises = Process.enumerateThreads().map(thread => Il2Cpp.Thread.fromId(thread.id));
+      return (await Promise.all(promises)).filter(thread => thread != null);
+  }
+  ```
+
+- `Il2Cpp.gc::heapSections` to enumerate memory sections containing managed heap data;
+
+### Fixed
+
+- `Il2Cpp::application.identifier`, `Il2Cpp::application.version`, and `Il2Cpp::unityVersion` have now fallbacks;
+- `Il2Cpp.Thread::id` now returns `-1` when the thread ID cannot be determined instead of throwing access violation error;
+
+### Changed
+
+- The codebase is now not dependent on Unity version detection anymore;
+- `Il2Cpp::attachedThread` is not more stable and faster ([#742](https://github.com/vfsfitvnm/frida-il2cpp-bridge/issues/742)). Thank you, @RagingGam0r!
+
+### Removed
+
+- `Il2Cpp::dump` and `Il2Cpp::dumpTree` and now gone. Use `npx frida-il2cpp-bridge dump`!
+
+
+## v0.13.2
+
+### Fixed
+
+- cli: Fix indefinite loop caused by path condition never evaluating to true ([#741](https://github.com/vfsfitvnm/frida-il2cpp-bridge/pull/741)). Thank you, @niniconi!
+
 ## v0.13.1
 
 ### Fixed
